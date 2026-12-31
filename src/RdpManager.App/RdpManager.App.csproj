@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>RdpManager</AssemblyName>
+    <RootNamespace>RdpManager.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.7.0</Version>
+    <Product>远程桌面中心</Product>
+    <AssemblyTitle>远程桌面中心</AssemblyTitle>
+    <Company>RdpManager</Company>
+    <!-- WFAC010：本应用为 WPF + WinForms 混合宿主，DPI 感知按 WPF 要求在 app.manifest 中声明 PerMonitorV2 -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <!-- 避免 WPF 与 WinForms 的隐式 using 冲突；需要 WinForms 的文件自行显式 using -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <None Remove="Assets\app.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Interop.MSTSCLib">
+      <HintPath>Interop\Interop.MSTSCLib.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RdpManager.Core\RdpManager.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,129 @@
+﻿<Window x:Class="RdpManager.App.Views.UnlockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:RdpManager.App.Services"
+        Title="{loc:Loc S6F49A4B6}" Icon="pack://application:,,,/Assets/app.ico" Width="470" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen" ShowInTaskbar="True"
+        FontFamily="Microsoft YaHei UI, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Loaded="Window_Loaded" KeyDown="Window_KeyDown">
+    <Border Margin="14" CornerRadius="14" Background="{DynamicResource Brush.Window}"
+            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.45" Color="#FF000000"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏（可拖动） -->
+            <Border Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Padding="18,0,6,0">
+                <Grid>
+                    <TextBlock Text="{loc:Loc S6F49A4B6}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource Btn.TitleClose}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Width="36" Height="30" Content="&#xE8BB;" Click="Close_Click" ToolTip="{loc:Loc SC3992269}"/>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="1" Margin="32,4,32,26">
+                <!-- Logo -->
+                <Border Width="56" Height="56" CornerRadius="16" HorizontalAlignment="Left">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF4C8DFF" Offset="0"/>
+                            <GradientStop Color="#FF8B5CF6" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="RDP" Foreground="White" FontWeight="Bold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <TextBlock x:Name="TitleText" Text="{loc:Loc S6F49A4B6}" FontSize="24" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.Text}" Margin="0,18,0,0"/>
+                <TextBlock x:Name="SubtitleText" Text="{loc:Loc S9C63C7BB}" FontSize="13"
+                           Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,6,0,18" TextWrapping="Wrap"/>
+
+                <!-- 首次设置登录密码 -->
+                <StackPanel x:Name="FirstRunPanel">
+                    <TextBlock Text="{loc:Loc S686E2D51}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                    <PasswordBox x:Name="Pw1" Style="{StaticResource Input.Password}" KeyDown="Password_KeyDown" PasswordChanged="Pw1_PasswordChanged"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Border x:Name="Seg1" Width="40" Height="4" CornerRadius="2" Background="{DynamicResource Brush.Border}" Margin="0,0,5,0"/>
+                        <Border x:Name="Seg2" Width="40" Height="4" CornerRadius="2" Background="{DynamicResource Brush.Border}" Margin="0,0,5,0"/>
+                        <Border x:Name="Seg3" Width="40" Height="4" CornerRadius="2" Background="{DynamicResource Brush.Border}" Margin="0,0,5,0"/>
+                        <Border x:Name="Seg4" Width="40" Height="4" CornerRadius="2" Background="{DynamicResource Brush.Border}" Margin="0,0,5,0"/>
+                        <TextBlock x:Name="StrengthText" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="StrengthHint" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" LineHeight="17" Margin="0,6,0,0"
+                               Text="{loc:Loc S18B5FAA2}"/>
+                    <TextBlock Text="{loc:Loc S955FC230}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,6"/>
+                    <PasswordBox x:Name="Pw2" Style="{StaticResource Input.Password}" KeyDown="Password_KeyDown"/>
+                </StackPanel>
+
+                <!-- 正常解锁 -->
+                <StackPanel x:Name="UnlockPanel" Visibility="Collapsed">
+                    <TextBlock Text="{loc:Loc S2646B813}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                    <PasswordBox x:Name="Pw" Style="{StaticResource Input.Password}" KeyDown="Password_KeyDown"/>
+                    <Button Style="{StaticResource Btn.Ghost}" Content="{loc:Loc SB78DEF9D}" HorizontalAlignment="Left"
+                            Margin="-8,8,0,0" Padding="8,4" FontSize="12" Click="SwitchToRecovery_Click"
+                            ToolTip="{loc:Loc SEB37D894}"/>
+                </StackPanel>
+
+                <!-- 使用恢复码重置登录密码 -->
+                <StackPanel x:Name="RecoveryResetPanel" Visibility="Collapsed">
+                    <TextBlock Text="{loc:Loc S8A0AC1B7}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                    <TextBox x:Name="RecoveryInput" Style="{StaticResource Input.Text}" FontFamily="Consolas, Microsoft YaHei UI"
+                             FontSize="14" CharacterCasing="Upper" KeyDown="Password_KeyDown"
+                             ToolTip="{loc:Loc S6A2109D2}"/>
+                    <TextBlock Text="{loc:Loc S3D1A9ED3}" FontSize="11"
+                               Foreground="{DynamicResource Brush.TextMuted}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Loc SE6AC6E53}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,6"/>
+                    <PasswordBox x:Name="ResetPw1" Style="{StaticResource Input.Password}" KeyDown="Password_KeyDown"/>
+                    <TextBlock Text="{loc:Loc S3FDD89C8}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,6"/>
+                    <PasswordBox x:Name="ResetPw2" Style="{StaticResource Input.Password}" KeyDown="Password_KeyDown"/>
+                    <Button Style="{StaticResource Btn.Ghost}" Content="{loc:Loc S8ECE78C5}" HorizontalAlignment="Left"
+                            Margin="-8,10,0,0" Padding="8,4" FontSize="12" Click="BackToLogin_Click"/>
+                </StackPanel>
+
+                <!-- 首次设置后展示恢复码，必须确认已保存 -->
+                <StackPanel x:Name="RecoveryShowPanel" Visibility="Collapsed">
+                    <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
+                        <TextBlock FontSize="12" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" LineHeight="18"
+                                   Text="{loc:Loc SF51CDFED}"/>
+                    </Border>
+                    <TextBox x:Name="RecoveryCodeText" Style="{StaticResource Input.Text}" IsReadOnly="True"
+                             FontFamily="Consolas, Microsoft YaHei UI" FontSize="19" FontWeight="Bold"
+                             TextAlignment="Center" Padding="8,12" ToolTip="{loc:Loc S7F7CA00F}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S029C380A}" Click="CopyRecovery_Click"/>
+                        <TextBlock x:Name="CopyHint" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}"
+                                   VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <CheckBox x:Name="RecoverySavedCheck" Style="{StaticResource Input.Check}" Margin="0,16,0,0"
+                              Content="{loc:Loc S71CDA969}" Checked="RecoverySavedCheck_Changed" Unchecked="RecoverySavedCheck_Changed"/>
+                    <Button x:Name="RecoveryConfirmBtn" Style="{StaticResource Btn.Primary}" Content="{loc:Loc S29BC15CA}"
+                            Height="40" Margin="0,14,0,0" IsEnabled="False" Click="RecoveryConfirm_Click"/>
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Brush.Danger}" FontSize="12.5"
+                           Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+                <Button x:Name="SubmitBtn" Style="{StaticResource Btn.Primary}" Content="{loc:Loc S84B2BD4A}" Height="40"
+                        Margin="0,20,0,0" Click="Submit_Click" IsDefault="True"/>
+
+                <!-- 忘记密码说明 -->
+                <Border x:Name="ForgotNoticePanel" Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="8"
+                        Padding="12,10" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="ForgotNoticeTitle" Text="{loc:Loc SAAA6DF05}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="ForgotNoticeText" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}"
+                                   TextWrapping="Wrap" LineHeight="17"
+                                   Text="{loc:Loc SA26E9328}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,19 @@
+# Build outputs
+bin/
+obj/
+.vs/
+
+# Publish output
+dist/
+
+# Frozen release packages (local archive)
+releases/
+
+# IDE / user files
+*.user
+*.suo
+*.userprefs
+
+# PilotDeck / local temp data
+.pilotdeck/
+.tmp/

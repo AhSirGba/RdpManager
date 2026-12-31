@@ -1,0 +1,647 @@
+﻿<Window x:Class="RdpManager.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:RdpManager.App.Services"
+        xmlns:wf="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+        Title="{loc:Loc S6F49A4B6}" Icon="pack://application:,,,/Assets/app.ico" Width="1280" Height="800" MinWidth="980" MinHeight="620"
+        WindowStyle="None" ResizeMode="CanResize" Background="{DynamicResource Brush.Window}"
+        FontFamily="Microsoft YaHei UI, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        WindowStartupLocation="CenterScreen" AllowDrop="True"
+        Loaded="Window_Loaded" Closing="Window_Closing" StateChanged="Window_StateChanged"
+        PreviewKeyDown="Window_PreviewKeyDown" Drop="Window_Drop" DragOver="Window_DragOver">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootGrid" Background="{DynamicResource Brush.Window}">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="TitleRow" Height="36"/>
+            <RowDefinition x:Name="TabRow" Height="44"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition x:Name="StatusRow" Height="26"/>
+        </Grid.RowDefinitions>
+
+        <!-- ───────── 标题栏 ───────── -->
+        <Grid Grid.Row="0" Background="{DynamicResource Brush.TitleBar}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Border Width="20" Height="20" CornerRadius="6">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF4C8DFF" Offset="0"/>
+                            <GradientStop Color="#FF8B5CF6" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="R" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="{loc:Loc S6F49A4B6}" FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource Btn.Title}" Content="&#xE72E;" ToolTip="{loc:Loc S2E9D3EED}" Click="Lock_Click"/>
+                <Button x:Name="SettingsMenuBtn" Style="{StaticResource Btn.Title}" Content="&#xE713;" ToolTip="{loc:Loc SACCD5C6B}" Click="SettingsMenu_Click">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{loc:Loc SE366CCF1}" Click="Settings_Click"/>
+                            <MenuItem Header="{loc:Loc S81D9F505}" Click="About_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Button Style="{StaticResource Btn.Title}" Content="&#xE921;" ToolTip="{loc:Loc SA7D84685}" Click="Min_Click"/>
+                <Button x:Name="MaxBtn" Style="{StaticResource Btn.Title}" Content="&#xE922;" ToolTip="{loc:Loc SD23606C2}" Click="Max_Click"/>
+                <Button Style="{StaticResource Btn.TitleClose}" Content="&#xE8BB;" ToolTip="{loc:Loc S7540EEF7}" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ───────── 顶部会话标签栏 ───────── -->
+        <Border Grid.Row="1" Background="{DynamicResource Brush.TabInactive}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,1">
+            <Grid x:Name="TabsHost" AllowDrop="True" DragOver="TabsHost_DragOver" Drop="TabsHost_Drop" DragLeave="TabsHost_DragLeave">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Style="{StaticResource Btn.Icon}" Content="&#xE700;" Margin="6,0,4,0" VerticalAlignment="Center"
+                        ToolTip="{loc:Loc S9E700415}" Click="ToggleSidebar_Click"/>
+                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <ItemsControl x:Name="TabsList" ItemsSource="{Binding Sessions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="TabRoot" Height="34" Margin="0,0,4,0" Padding="12,0,6,0" CornerRadius="8,8,0,0"
+                                            Background="{DynamicResource Brush.TabInactive}" Cursor="Hand"
+                                            ToolTip="{Binding ToolTipText}"
+                                            MouseLeftButtonDown="Tab_MouseLeftButtonDown" MouseLeftButtonUp="Tab_MouseLeftButtonUp"
+                                            MouseMove="Tab_MouseMove" MouseRightButtonUp="Tab_MouseRightButtonUp">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="{loc:Loc S1A389F5F}" Click="TabMenu_Rename_Click"/>
+                                                <MenuItem Header="{loc:Loc S671BFE2F}" Click="TabMenu_Reconnect_Click"/>
+                                                <MenuItem Header="{loc:Loc S3FE7B5B0}" Click="TabMenu_Disconnect_Click"/>
+                                                <MenuItem Header="{loc:Loc SA5943F55}" Click="TabMenu_Close_Click"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="8" Height="8" CornerRadius="4" Background="{Binding ColorBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" MaxWidth="150" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource Brush.Text}" FontSize="12.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <Ellipse Grid.Column="2" Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="8,0,3,0"/>
+                                            <Button Grid.Column="3" Style="{StaticResource Btn.TabClose}" Content="&#xE8BB;" Click="TabClose_Click" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter TargetName="TabRoot" Property="Background" Value="{DynamicResource Brush.TabActive}"/>
+                                        </DataTrigger>
+                                        <Trigger SourceName="TabRoot" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="TabRoot" Property="Background" Value="{DynamicResource Brush.TabHover}"/>
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource Btn.IconAccent}" Content="&#xE710;" Margin="6,0,8,0" VerticalAlignment="Center"
+                                ToolTip="{loc:Loc S75492D06}" Click="NewConnection_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+                <TextBlock Grid.Column="2" Text="{loc:Loc S3B2BF9A9}" FontSize="11"
+                           Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" Margin="8,0,14,0"/>
+                <!-- 标签拖拽排序插入线覆盖层（不参与命中测试） -->
+                <Canvas x:Name="TabDropIndicatorLayer" Grid.ColumnSpan="3" Panel.ZIndex="10" IsHitTestVisible="False" ClipToBounds="True">
+                    <Border x:Name="TabDropLine" Width="4" Height="24" CornerRadius="2" Background="{DynamicResource Brush.Accent}" Visibility="Collapsed">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#FF4C8DFF" Opacity="0.95"/>
+                        </Border.Effect>
+                    </Border>
+                </Canvas>
+            </Grid>
+        </Border>
+
+        <!-- ───────── 主体：左侧连接列表 + 右侧会话区 ───────── -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="272" MinWidth="200" MaxWidth="520"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" MinWidth="480"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧连接列表 -->
+            <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource Brush.Surface}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="14,12,10,6">
+                        <TextBlock Text="{loc:Loc S30F7DD4E}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Btn.Secondary}" HorizontalAlignment="Right" Padding="10,4" MinHeight="28"
+                                Click="NewConnection_Click" ToolTip="{loc:Loc S75492D06}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Loc S26BB8418}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="12,2,12,8">
+                        <TextBox x:Name="SearchBox" Style="{StaticResource Input.Text}" MinHeight="34" Padding="30,6,8,6" TextChanged="SearchBox_TextChanged"/>
+                        <TextBlock x:Name="SearchPlaceholder" Text="{loc:Loc S3C753DE3}" FontSize="12.5" Foreground="{DynamicResource Brush.TextMuted}"
+                                   VerticalAlignment="Center" Margin="32,0,0,0" IsHitTestVisible="False"/>
+                        <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"
+                                   VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False"/>
+                    </Grid>
+
+                    <Grid x:Name="ListHost" Grid.Row="2" AllowDrop="True" DragOver="ConnectionsList_DragOver" Drop="ConnectionsList_Drop" DragLeave="ConnectionsList_DragLeave">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="8,0,8,8">
+                            <ItemsControl x:Name="ConnectionsList" ItemsSource="{Binding Connections}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="Card" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="9,8" Margin="0,0,0,2" Cursor="Hand"
+                                                ToolTip="{loc:Loc SF1C5CB23}"
+                                                MouseLeftButtonDown="ConnectionCard_MouseLeftButtonDown" MouseMove="ConnectionCard_MouseMove" MouseLeftButtonUp="ConnectionCard_MouseLeftButtonUp" MouseRightButtonUp="ConnectionCard_MouseRightButtonUp">
+                                            <Border.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="{loc:Loc S5B2B27AD}" Click="ConnMenu_Open_Click"/>
+                                                    <MenuItem Header="{loc:Loc SE7C9808A}" Click="ConnMenu_Note_Click"/>
+                                                    <MenuItem Header="{loc:Loc S81087E1A}" Click="ConnMenu_Rename_Click"/>
+                                                    <MenuItem Header="{loc:Loc S82697355}" Click="ConnMenu_Edit_Click"/>
+                                                    <MenuItem Header="{loc:Loc SA1CBFBD3}" Click="ConnMenu_Duplicate_Click"/>
+                                                    <MenuItem Header="{loc:Loc S0440838E}" Click="ConnMenu_Export_Click"/>
+                                                    <Separator/>
+                                                    <MenuItem Header="{loc:Loc S2F4AADDD}" Click="ConnMenu_Delete_Click"/>
+                                                </ContextMenu>
+                                            </Border.ContextMenu>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <!-- 当前激活会话标记：左侧强调色竖条 -->
+                                                <Border x:Name="ActiveBar" Grid.ColumnSpan="3" Width="3" Height="24" CornerRadius="2"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-7,0,0,0"
+                                                        Background="{DynamicResource Brush.Accent}" Visibility="Collapsed"/>
+                                                <Grid Grid.Column="0" Width="34" Height="34">
+                                                    <Border Width="34" Height="34" CornerRadius="9" Background="{Binding ColorBrush}">
+                                                        <TextBlock Text="{Binding Initial}" Foreground="White" FontWeight="SemiBold" FontSize="14"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <!-- 已开机会话状态圆点（颜色与顶部标签栏状态点一致） -->
+                                                    <Ellipse x:Name="StateDot" Width="10" Height="10" Fill="{Binding StateBrush}"
+                                                             Stroke="{DynamicResource Brush.Surface}" StrokeThickness="2"
+                                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-3"
+                                                             ToolTip="{Binding StateText}" Visibility="Collapsed"/>
+                                                </Grid>
+                                                <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="NameText" Grid.Column="0" Text="{Binding Name}" Foreground="{DynamicResource Brush.Text}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                                        <Border x:Name="ActiveBadge" Grid.Column="1" CornerRadius="4" Padding="5,1" Margin="6,0,0,0"
+                                                                Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Visibility="Collapsed">
+                                                            <TextBlock Text="{loc:Loc S48AC4797}" Foreground="White" FontSize="10" FontWeight="Medium"/>
+                                                        </Border>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button x:Name="NoteBtn" Style="{StaticResource Btn.Note}" Content="&#xE70B;" Margin="0,0,5,0"
+                                                            Click="ConnectionNote_Click" ToolTip="{Binding NoteTip}"
+                                                            AutomationProperties.Name="{loc:Loc S2432B575}" Focusable="False"/>
+                                                    <ToggleButton Style="{StaticResource Switch.Toggle}" IsChecked="{Binding Enabled, Mode=OneWay}"
+                                                                  VerticalAlignment="Center" Click="ConnectionToggle_Click"
+                                                                  ToolTip="{loc:Loc SAFE0EA97}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.SurfaceHover}"/>
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                                <Setter TargetName="StateDot" Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.SurfaceSelected}"/>
+                                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+                                                <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="ActiveBadge" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="NameText" Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasNotes}" Value="True">
+                                                <Setter TargetName="NoteBtn" Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+                                                <Setter TargetName="NoteBtn" Property="Opacity" Value="1"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                <Setter TargetName="Card" Property="Opacity" Value="0.52"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <!-- 拖拽排序插入线覆盖层（不参与命中测试） -->
+                        <Canvas x:Name="DropIndicatorLayer" IsHitTestVisible="False" ClipToBounds="True">
+                            <Border x:Name="DropLine" Height="4" CornerRadius="2" Background="{DynamicResource Brush.Accent}" Visibility="Collapsed">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#FF4C8DFF" Opacity="0.95"/>
+                                </Border.Effect>
+                            </Border>
+                        </Canvas>
+                        <TextBlock x:Name="ListEmptyText" Text="{loc:Loc S57454B9D}" FontSize="12"
+                                   Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" TextAlignment="Center"
+                                   VerticalAlignment="Center" Margin="24,0" IsHitTestVisible="False" Visibility="Collapsed"/>
+                    </Grid>
+
+                    <StackPanel Grid.Row="3" Margin="12,8,12,12">
+                        <Button x:Name="BatchOpenBtn" Style="{StaticResource Btn.Primary}" Click="BatchOpenEnabled_Click" MinHeight="32"
+                                Content="{loc:Loc SD2C88B23}" ToolTip="{loc:Loc SB4EC78A1}"/>
+                        <Button Style="{StaticResource Btn.Secondary}" Click="ImportRdp_Click" MinHeight="32" Margin="0,8,0,0" Content="{loc:Loc S25D8CD52}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 可拖拽分隔条：调整连接列表宽度 -->
+            <GridSplitter x:Name="SidebarSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" ShowsPreview="False" Cursor="SizeWE" Background="Transparent">
+                <GridSplitter.Template>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Line" Width="1" HorizontalAlignment="Center" Background="{DynamicResource Brush.Border}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Line" Property="Width" Value="2"/>
+                                <Setter TargetName="Line" Property="Background" Value="{DynamicResource Brush.Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </GridSplitter.Template>
+            </GridSplitter>
+
+            <!-- 右侧会话区 -->
+            <Grid Grid.Column="2" Background="{DynamicResource Brush.Window}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 会话工具条：当前会话信息 + 分辨率选择与应用 -->
+                <Border x:Name="SessionToolbar" Grid.Row="0" Height="40" Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Visibility="Collapsed">
+                    <Grid Margin="12,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="ActiveDot" Width="9" Height="9" CornerRadius="5" Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ActiveSessionText" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="ActiveSessionEndpoint" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc S874A5816}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="SessionResolution" Style="{StaticResource Input.Combo}" Width="150" Height="28" MinHeight="28" VerticalAlignment="Center"
+                                      ToolTip="{loc:Loc SA157E411}"/>
+                            <Button Style="{StaticResource Btn.Primary}" Content="{loc:Loc S5B0520A9}" Height="28" MinHeight="28" Padding="14,0" FontSize="12" Margin="8,0,0,0"
+                                    Click="ApplySessionResolution_Click" ToolTip="{loc:Loc S5982DC2B}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <wf:WindowsFormsHost x:Name="RdpHost" Grid.Row="1" Visibility="Collapsed"/>
+
+                <Grid x:Name="EmptyState" Grid.Row="1" Background="{DynamicResource Brush.Window}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="470">
+                        <Border Width="76" Height="76" CornerRadius="22" HorizontalAlignment="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FF4C8DFF" Offset="0"/>
+                                    <GradientStop Color="#FF8B5CF6" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="RDP" Foreground="White" FontWeight="Bold" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{loc:Loc S9B9600A5}" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"
+                                   HorizontalAlignment="Center" Margin="0,18,0,0"/>
+                        <TextBlock FontSize="13" Foreground="{DynamicResource Brush.TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0"
+                                   Text="{loc:Loc S7421F483}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                            <Button Style="{StaticResource Btn.Primary}" Content="{loc:Loc SC721AF49}" Click="NewConnection_Click" Margin="0,0,10,0"/>
+                            <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SC5E9B4CD}" Click="ImportRdp_Click"/>
+                        </StackPanel>
+                        <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" TextAlignment="Center" Margin="0,22,0,0"
+                                   Text="{loc:Loc S770221EF}"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ───────── 状态栏 ───────── -->
+        <Border Grid.Row="3" Background="{DynamicResource Brush.TitleBar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
+            <Grid Margin="12,0">
+                <TextBlock x:Name="StatusText" Text="{loc:Loc SC0D2181D}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="StatusRight" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5"
+                           Foreground="{DynamicResource Brush.TextMuted}" Text="{loc:Loc S7ACDC3BC}"/>
+            </Grid>
+        </Border>
+
+        <!-- ───────── 连接编辑覆盖层 ───────── -->
+        <Grid x:Name="EditorOverlay" Grid.RowSpan="4" Background="{DynamicResource Brush.Overlay}" Visibility="Collapsed">
+            <Border Width="560" MaxHeight="720" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="22,18,14,4">
+                        <TextBlock x:Name="EditorTitle" Text="{loc:Loc SC721AF49}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE8BB;" HorizontalAlignment="Right" Click="EditorCancel_Click" ToolTip="{loc:Loc S36B8AABA}"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="22,4,22,4">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc S4BC0D11B}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,8,0,6"/>
+                            <TextBox x:Name="EdName" Style="{StaticResource Input.Text}" ToolTip="{loc:Loc SC897B0B6}"/>
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="110"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{loc:Loc S92DE2DEA}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="EdHost" Style="{StaticResource Input.Text}" ToolTip="{loc:Loc S4EC80A1A}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc SC76CFEFE}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="EdPort" Style="{StaticResource Input.Text}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="170"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{loc:Loc S819767AD}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="EdUser" Style="{StaticResource Input.Text}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc S35CC0756}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="EdDomain" Style="{StaticResource Input.Text}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="{loc:Loc SE91F0414}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,12,0,6"/>
+                            <PasswordBox x:Name="EdPassword" Style="{StaticResource Input.Password}"/>
+
+                            <TextBlock Text="{loc:Loc S0A6BFB27}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,12,0,6"/>
+                            <WrapPanel x:Name="EdColors"/>
+
+                            <TextBlock Text="{loc:Loc SB86DD738}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,12,0,6"/>
+                            <ComboBox x:Name="EdResolution" Style="{StaticResource Input.Combo}" ToolTip="{loc:Loc S857607F1}"/>
+
+                            <TextBlock Text="{loc:Loc S44918FB9}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,4"/>
+                            <UniformGrid Columns="2">
+                                <CheckBox x:Name="EdAutoLogon" Style="{StaticResource Input.Check}" Content="{loc:Loc SC5FB1CD7}" Margin="0,5"/>
+                                <CheckBox x:Name="EdClipboard" Style="{StaticResource Input.Check}" Content="{loc:Loc S5A3CC876}" Margin="0,5"/>
+                                <CheckBox x:Name="EdAudio" Style="{StaticResource Input.Check}" Content="{loc:Loc S1E4366E4}" Margin="0,5"/>
+                                <CheckBox x:Name="EdDrives" Style="{StaticResource Input.Check}" Content="{loc:Loc S1823D741}" Margin="0,5"/>
+                                <CheckBox x:Name="EdPrinters" Style="{StaticResource Input.Check}" Content="{loc:Loc SB6FA183C}" Margin="0,5"/>
+                                <CheckBox x:Name="EdSmartCards" Style="{StaticResource Input.Check}" Content="{loc:Loc SEF6DA2F5}" Margin="0,5"/>
+                                <CheckBox x:Name="EdReconnect" Style="{StaticResource Input.Check}" Content="{loc:Loc S66D1F9AA}" Margin="0,5"/>
+                                <CheckBox x:Name="EdAdmin" Style="{StaticResource Input.Check}" Content="{loc:Loc SBAE6E2DA}" Margin="0,5"/>
+                            </UniformGrid>
+
+                            <TextBlock Text="{loc:Loc S75E10620}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,4"/>
+                            <UniformGrid Columns="2">
+                                <CheckBox x:Name="EdPerfColor16" Style="{StaticResource Input.Check}" Content="{loc:Loc S40D7318A}" Margin="0,5"
+                                          ToolTip="{loc:Loc SF705F6BB}"/>
+                                <CheckBox x:Name="EdPerfNoCache" Style="{StaticResource Input.Check}" Content="{loc:Loc SA9D5BA19}" Margin="0,5"
+                                          ToolTip="{loc:Loc S673EE217}"/>
+                                <CheckBox x:Name="EdPerfNoVisual" Style="{StaticResource Input.Check}" Content="{loc:Loc S6571FF3B}" Margin="0,5"
+                                          ToolTip="{loc:Loc S2CFD7016}"/>
+                                <CheckBox x:Name="EdPerfNoRedir" Style="{StaticResource Input.Check}" Content="{loc:Loc S69DB4AFD}" Margin="0,5"
+                                          ToolTip="{loc:Loc SC7E30F0C}"/>
+                            </UniformGrid>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S2D10E9C2}" Click="EditorPerfLowMemory_Click" Margin="0,0,8,0" Padding="10,4" FontSize="12"/>
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SE20B7297}" Click="EditorPerfDefault_Click" Padding="10,4" FontSize="12"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Margin="22,8,22,18">
+                        <TextBlock x:Name="EditorError" Foreground="{DynamicResource Brush.Danger}" FontSize="12" TextWrapping="Wrap"
+                                   Margin="0,0,0,8" Visibility="Collapsed"/>
+                        <Grid>
+                            <Button x:Name="EditorDeleteBtn" Style="{StaticResource Btn.Ghost}" Foreground="{DynamicResource Brush.Danger}"
+                                    Content="{loc:Loc S09D863F7}" HorizontalAlignment="Left" Click="EditorDelete_Click" Visibility="Collapsed"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource Btn.Ghost}" Content="{loc:Loc S625FB26B}" Click="EditorCancel_Click" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SEE99388D}" Click="EditorSave_Click" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource Btn.Primary}" Content="{loc:Loc S36590247}" Click="EditorSaveConnect_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ───────── 设置覆盖层 ───────── -->
+        <Grid x:Name="SettingsOverlay" Grid.RowSpan="4" Background="{DynamicResource Brush.Overlay}" Visibility="Collapsed">
+            <Border x:Name="SettingsPanel" Width="600" Height="640" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="22,18,14,4">
+                        <TextBlock Text="{loc:Loc SE366CCF1}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE8BB;" HorizontalAlignment="Right" Click="SettingsClose_Click" ToolTip="{loc:Loc S36B8AABA}"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="22,4,22,4">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc S8BB64EBC}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,8,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="ThemeDarkBtn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S41E8E8B9}" Tag="Dark" Click="Theme_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="ThemeLightBtn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S48D0A09B}" Tag="Light" Click="Theme_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="ThemeSystemBtn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S71BBC726}" Tag="System" Click="Theme_Click"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{loc:Loc S7A0878A7}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,16,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="LangZhCnBtn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SD688A3A4}" Tag="zh-CN" Click="Language_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="LangZhTwBtn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S46C49965}" Tag="zh-TW" Click="Language_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="LangEnBtn" Style="{StaticResource Btn.Secondary}" Content="English" Tag="en" Click="Language_Click"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{loc:Loc S79D1816C}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,16,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="AutoLockOffBtn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SB15D9127}" Tag="0" Click="AutoLock_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="AutoLock5Btn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SEC13BAFF}" Tag="5" Click="AutoLock_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="AutoLock15Btn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S3A52B248}" Tag="15" Click="AutoLock_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="AutoLock30Btn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SE856B618}" Tag="30" Click="AutoLock_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="AutoLock60Btn" Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S8BD0F43E}" Tag="60" Click="AutoLock_Click"/>
+                            </StackPanel>
+                            <TextBlock Text="{loc:Loc SA3B42BA0}" FontSize="11.5"
+                                       Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+
+
+                            <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,16,0,12"/>
+                            <TextBlock Text="{loc:Loc S6BFC4433}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                            <TextBlock Text="{loc:Loc S49E17AB3}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,2,0,4"/>
+                            <PasswordBox x:Name="SetOldPw" Style="{StaticResource Input.Password}" ToolTip="{loc:Loc S8252F5AC}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{loc:Loc SE6AC6E53}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,4"/>
+                            <PasswordBox x:Name="SetNewPw" Style="{StaticResource Input.Password}" ToolTip="{loc:Loc SE6AC6E53}" Margin="0,0,0,6" PasswordChanged="SetNewPw_PasswordChanged"/>
+                            <TextBlock x:Name="SetNewPwStrength" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,10" TextWrapping="Wrap"
+                                       Text="{loc:Loc S6C94E7B5}"/>
+                            <TextBlock Text="{loc:Loc S7B08DE93}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,4"/>
+                            <PasswordBox x:Name="SetNewPw2" Style="{StaticResource Input.Password}" ToolTip="{loc:Loc S7B08DE93}" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S7FC88AEE}" Click="ChangePassword_Click"/>
+                                <TextBlock x:Name="SetPwResult" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,16,0,12"/>
+                            <TextBlock Text="{loc:Loc S8A0AC1B7}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                            <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" LineHeight="18"
+                                       Text="{loc:Loc SB7668170}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S3B02A93F}" Click="RegenerateRecovery_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SetRecoveryResult" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                            <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,16,0,12"/>
+                            <TextBlock Text="{loc:Loc S1FFD8397}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                            <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" LineHeight="18"
+                                       Text="{loc:Loc S09E99F19}"/>
+                            <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" LineHeight="18" Margin="0,4,0,0"
+                                       Text="{loc:Loc SDB565732}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S7F500D86}" Click="ExportAll_Click" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc SBB0F829D}" Click="ExportEncryptedBackup_Click"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S1B78602A}" Click="DownloadTemplate_Click" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource Btn.Secondary}" Content="{loc:Loc S316862AA}" Click="BatchImport_Click"/>
+                            </StackPanel>
+
+                            <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,16,0,12"/>
+                            <TextBlock Text="{loc:Loc SEAA2D834}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,6"/>
+                            <TextBlock x:Name="DataInfoText" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" LineHeight="18"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Margin="22,8,22,18">
+                        <Button Style="{StaticResource Btn.Primary}" Content="{loc:Loc S769D88E4}" HorizontalAlignment="Right" Click="SettingsClose_Click"/>
+                    </StackPanel>
+                    <Thumb Grid.RowSpan="3" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                           Cursor="SizeNWSE" ToolTip="{loc:Loc S5BD90B84}" DragDelta="SettingsResize_DragDelta">
+                        <Thumb.Template>
+                            <ControlTemplate TargetType="Thumb">
+                                <Grid Background="Transparent">
+                                    <Path Data="M 10,2 L 2,10 M 14,6 L 6,14 M 18,10 L 10,18" Stroke="{DynamicResource Brush.TextMuted}"
+                                          StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.75"/>
+                                </Grid>
+                            </ControlTemplate>
+                        </Thumb.Template>
+                    </Thumb>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ───────── 重命名输入覆盖层 ───────── -->
+        <Grid x:Name="PromptOverlay" Grid.RowSpan="4" Background="{DynamicResource Brush.Overlay}" Visibility="Collapsed">
+            <Border Width="400" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Margin="22,18,22,18">
+                    <TextBlock x:Name="PromptTitle" Text="{loc:Loc SC8CE4B36}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
+                    <TextBlock x:Name="PromptHint" Text="" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <TextBox x:Name="PromptInput" Style="{StaticResource Input.Text}" Margin="0,14,0,0" KeyDown="PromptInput_KeyDown"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                        <Button Style="{StaticResource Btn.Ghost}" Content="{loc:Loc S625FB26B}" Click="PromptCancel_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource Btn.Primary}" Content="{loc:Loc S38CF16F2}" Click="PromptOk_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- ───────── 备份密码输入覆盖层 ───────── -->
+        <Grid x:Name="PassphraseOverlay" Grid.RowSpan="4" Background="{DynamicResource Brush.Overlay}" Visibility="Collapsed">
+            <Border Width="420" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Margin="22,18,22,18">
+                    <TextBlock x:Name="PassphraseTitle" Text="{loc:Loc SA1731A9B}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
+                    <TextBlock x:Name="PassphraseHint" Text="" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <PasswordBox x:Name="PassphraseInput" Style="{StaticResource Input.Password}" Margin="0,14,0,0" KeyDown="PassphraseInput_KeyDown"/>
+                    <PasswordBox x:Name="PassphraseConfirm" Style="{StaticResource Input.Password}" Margin="0,8,0,0" KeyDown="PassphraseInput_KeyDown"/>
+                    <TextBlock x:Name="PassphraseError" FontSize="12" Foreground="{DynamicResource Brush.Danger}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                        <Button Style="{StaticResource Btn.Ghost}" Content="{loc:Loc S625FB26B}" Click="PassphraseCancel_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="PassphraseOkButton" Style="{StaticResource Btn.Primary}" Content="{loc:Loc S38CF16F2}" Click="PassphraseOk_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- ───────── 关于覆盖层 ───────── -->
+        <Grid x:Name="AboutOverlay" Grid.RowSpan="4" Background="{DynamicResource Brush.Overlay}" Visibility="Collapsed">
+            <Border Width="520" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Margin="26,22,26,20">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FF4C8DFF" Offset="0"/>
+                                    <GradientStop Color="#FF8B5CF6" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="R" Foreground="White" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc S6F49A4B6}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
+                            <TextBlock x:Name="AboutVersion" Text="{loc:Loc SC6ED5364}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Margin="0,16,0,0" FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" LineHeight="20"
+                               Text="{loc:Loc SBAA46901}"/>
+                    <TextBlock Margin="0,12,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" LineHeight="19"
+                               Text="{loc:Loc S6B043767}"/>
+                    <TextBlock x:Name="AboutAuthor" Margin="0,12,0,0" FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap"
+                               Text="{loc:Loc S8888BFF6}"/>
+                    <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap">
+                        <Run Text="{loc:Loc S55958FF9}"/><Hyperlink NavigateUri="https://www.ahsir-gba.com" RequestNavigate="AboutLink_RequestNavigate"
+                                  Foreground="{DynamicResource Brush.Accent}">https://www.ahsir-gba.com</Hyperlink>
+                    </TextBlock>
+                    <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap"
+                               Text="{loc:Loc S67DD2BC9}"/>
+                    <TextBlock x:Name="AboutDataPath" Margin="0,10,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Style="{StaticResource Btn.Primary}" Content="{loc:Loc SB15D9127}" Click="AboutClose_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

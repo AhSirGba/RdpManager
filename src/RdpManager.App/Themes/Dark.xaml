@@ -1,0 +1,42 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:RdpManager.App.Services">
+    <!-- 基础面板 -->
+    <SolidColorBrush x:Key="Brush.Window" Color="#FF0D1015"/>
+    <SolidColorBrush x:Key="Brush.TitleBar" Color="#FF090B0F"/>
+    <SolidColorBrush x:Key="Brush.Surface" Color="#FF141821"/>
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#FF1A1F2A"/>
+    <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#FF222938"/>
+    <SolidColorBrush x:Key="Brush.SurfaceSelected" Color="#FF263043"/>
+    <SolidColorBrush x:Key="Brush.Card" Color="#FF161B25"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#FF262D3A"/>
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#FF39445A"/>
+    <!-- 文本 -->
+    <SolidColorBrush x:Key="Brush.Text" Color="#FFF3F5F9"/>
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="#FFA6B0C2"/>
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#FF6C7688"/>
+    <!-- 强调色 -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#FF4C8DFF"/>
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#FF6BA2FF"/>
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#FF3A79EA"/>
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#334C8DFF"/>
+    <!-- 状态色 -->
+    <SolidColorBrush x:Key="Brush.Danger" Color="#FFE5484D"/>
+    <SolidColorBrush x:Key="Brush.DangerHover" Color="#FFFF5F64"/>
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#33E5484D"/>
+    <SolidColorBrush x:Key="Brush.Success" Color="#FF3DDC84"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="#FFFFB224"/>
+    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#33FFB224"/>
+    <!-- 输入与覆盖层 -->
+    <SolidColorBrush x:Key="Brush.InputBg" Color="#FF1B212C"/>
+    <SolidColorBrush x:Key="Brush.InputBorder" Color="#FF2C3545"/>
+    <SolidColorBrush x:Key="Brush.Overlay" Color="#B3000000"/>
+    <SolidColorBrush x:Key="Brush.HoverOverlay" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.PressedOverlay" Color="#2E000000"/>
+    <!-- 标签 -->
+    <SolidColorBrush x:Key="Brush.TabActive" Color="#FF1D2432"/>
+    <SolidColorBrush x:Key="Brush.TabInactive" Color="#FF12161F"/>
+    <SolidColorBrush x:Key="Brush.TabHover" Color="#FF1A202C"/>
+    <!-- 滚动条 -->
+    <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#FF3A4458"/>
+</ResourceDictionary>
